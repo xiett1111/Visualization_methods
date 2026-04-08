@@ -1,0 +1,60 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 设置随机种子以保证结果可复现
+np.random.seed(42)
+
+# 1. 生成模拟的早期静态历史数据 (例如 PCA 降维后的前两个主成分)
+# 类别 0 (例如历史正常数据)
+class_0 = np.random.randn(100, 2) * 0.8 + np.array([-2, -2])
+# 类别 1 (例如历史异常数据)
+class_1 = np.random.randn(100, 2) * 0.8 + np.array([2, 2])
+
+# 2. 生成具有时间演变特性的新数据轨迹 (Temporal transitions)
+# 模拟系统状态随时间 t 的动态漂移
+t = np.linspace(0, 10, 50)
+# 轨迹从类别0区域开始，随着时间演变穿过边界，甚至在边界附近徘徊
+x_temp = -3.5 + 0.7 * t + 0.6 * np.sin(t)
+y_temp = -3.0 + 0.6 * t + 0.8 * np.cos(t)
+
+# 3. 开始绘图
+plt.figure(figsize=(10, 7))
+
+# 绘制历史静态数据
+plt.scatter(class_0[:, 0], class_0[:, 1], c='lightblue', label='Static Class 0 (e.g., Normal)', alpha=0.6, edgecolors='w', s=60)
+plt.scatter(class_1[:, 0], class_1[:, 1], c='lightcoral', label='Static Class 1 (e.g., Anomaly)', alpha=0.6, edgecolors='w', s=60)
+
+# 绘制 PCA-SVM 的静态决策边界 (模拟一条分割超平面 y = -x + 0.5)
+x_bounds = np.array([-5, 5])
+y_bounds = -x_bounds + 0.5
+plt.plot(x_bounds, y_bounds, 'k--', linewidth=2, label='Static SVM Decision Boundary')
+
+# 添加背景色以直观显示 SVM 的分类区域
+plt.fill_between(x_bounds, y_bounds, -6, color='lightblue', alpha=0.1)
+plt.fill_between(x_bounds, y_bounds, 6, color='lightcoral', alpha=0.1)
+
+# 绘制带有时间属性的轨迹
+# 使用颜色映射 (viridis) 来表示时间 t 的推移
+scatter = plt.scatter(x_temp, y_temp, c=t, cmap='viridis', label='Temporal Data Trajectory', zorder=5, s=60, edgecolors='k')
+
+# 添加箭头以突出时间演变的方向 (Temporal transitions)
+for i in range(len(x_temp)-1):
+    plt.annotate('', xy=(x_temp[i+1], y_temp[i+1]), xytext=(x_temp[i], y_temp[i]),
+                 arrowprops=dict(arrowstyle="->", color="black", lw=1.2, alpha=0.6))
+
+# 设置图表格式
+plt.title("Visualization of Static Classification Boundaries (e.g., PCA-SVM)\nHighlighting Inability to Capture Temporal Transitions", fontsize=14, pad=15)
+plt.xlabel("Principal Component 1 (PC1)", fontsize=12)
+plt.ylabel("Principal Component 2 (PC2)", fontsize=12)
+
+# 添加颜色条来解释时间演变
+cbar = plt.colorbar(scatter)
+cbar.set_label('Time Progression (t)', fontsize=12)
+
+plt.xlim(-5, 5)
+plt.ylim(-5, 5)
+plt.grid(True, linestyle=':', alpha=0.7)
+plt.legend(loc='upper left', fontsize=10)
+
+plt.tight_layout()
+plt.show()
